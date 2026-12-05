@@ -23,9 +23,8 @@ tests cover the features described here; other inherited APIs still need review.
 Use `leaflet-compat` in a TeaVM application with the Instanto compatibility
 toolchain. For GWT 2.13.1, use `leaflet-gwt` instead and inherit
 `com.gwidgets.Leaflet` in your GWT module. Both artifacts compile the same
-GWT/JsInterop sources. TeaVM uses the shared source adapter and the GWT,
-Elemental2 and JsInterop compatibility implementations; no parallel handwritten
-TeaVM API is maintained. Choose one artifact for your compiler.
+GWT/JsInterop sources. TeaVM uses the shared source adapter and the GWT, Elemental2 and JsInterop
+compatibility implementations. Choose one artifact for your compiler.
 The coordinates use the current alpha snapshot, which can be installed from
 source. Maven Central publication is planned. This artifact replaces `com.gwidgets:gwty-leaflet`; both libraries define the same Java
 classes and should not be included together.
@@ -164,8 +163,9 @@ popup.openOn(map);
 
 `tapHold` is tested as an option; physical-device Safari long-press behavior has
 not been verified. Some older overloads and function-valued popup/tooltip
-constructor content remain outside the tested subset. Leaflet 2, third-party
-plugins, JVM rendering and WebAssembly are outside the validated scope.
+constructor content remain outside the tested subset. The validated scope is
+Leaflet 1.9.4 in GWT and TeaVM browser builds; Leaflet 2 and third-party plugins
+are outside it.
 
 Migrating gwty-leaflet applications should review the
 [API corrections](leaflet-compat/README.md#local-api-corrections-and-boundaries).
