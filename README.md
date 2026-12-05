@@ -218,7 +218,7 @@ The showcase's **Licenses & notices** link opens its packaged `legal/` page, wit
 the project and API module licenses/notices and the pinned upstream source record.
 Inherited Java files that differ from that archive carry local modification
 notices, including files changed only by formatting. Original notices and both
-inherited license texts are retained. This is not a complete dependency audit.
+inherited license texts are retained; review transitive dependencies separately.
 
 The runtime inventory at `leaflet-demo/src/main/webapp/legal/runtime/` contains
 pinned license/notice copies and provenance hashes. Refresh those static copies
