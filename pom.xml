@@ -36,7 +36,6 @@
     <project.build.outputTimestamp>2026-09-07T16:00:00Z</project.build.outputTimestamp>
     <gwt.version>2.13.1</gwt.version>
     <elemental2.version>1.2.3</elemental2.version>
-    <elemental2.compat.version>1.2.3-SNAPSHOT</elemental2.compat.version>
     <jsinterop.annotations.version>2.0.2</jsinterop.annotations.version>
     <jsinterop.base.version>1.0.1</jsinterop.base.version>
     <teavm.optimization>SIMPLE</teavm.optimization>
@@ -46,8 +45,18 @@
     <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
     <teavm.junit.js.runner>browser-chrome</teavm.junit.js.runner>
     <teacoco.version>0.1.0-SNAPSHOT</teacoco.version>
+    <teavm-compat.version>0.1.0-SNAPSHOT</teavm-compat.version>
+
   </properties>
-  <dependencyManagement><dependencies><dependency><groupId>com.google.jsinterop</groupId><artifactId>jsinterop-annotations</artifactId><version>2.0.2</version></dependency></dependencies></dependencyManagement>
+  <dependencyManagement><dependencies>
+      <dependency>
+        <groupId>io.instanto</groupId>
+        <artifactId>teavm-compat-bom</artifactId>
+        <version>${teavm-compat.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+<dependency><groupId>com.google.jsinterop</groupId><artifactId>jsinterop-annotations</artifactId><version>2.0.2</version></dependency></dependencies></dependencyManagement>
   <modules>
     <module>leaflet-gwt</module>
     <module>leaflet-gwt-demo</module>

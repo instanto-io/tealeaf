@@ -13,7 +13,6 @@
     <dependency>
       <groupId>io.instanto</groupId>
       <artifactId>elemental2-compat</artifactId>
-      <version>${elemental2.compat.version}</version>
     </dependency>
     <dependency>
       <groupId>org.teavm</groupId>

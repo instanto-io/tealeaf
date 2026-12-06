@@ -19,17 +19,14 @@
     <dependency>
       <groupId>io.instanto</groupId>
       <artifactId>elemental2-compat</artifactId>
-      <version>${elemental2.compat.version}</version>
     </dependency>
     <dependency>
       <groupId>io.instanto</groupId>
       <artifactId>gwt-user-compat</artifactId>
-      <version>${compat.version}</version>
     </dependency>
     <dependency>
       <groupId>io.instanto</groupId>
       <artifactId>jsinterop-base-compat</artifactId>
-      <version>${compat.version}</version>
     </dependency>
     <dependency>
       <groupId>com.google.jsinterop</groupId>
