@@ -108,6 +108,42 @@ Java event listeners. `getIcon()` and `getElement()` expose the current marker
 icon and element. Marker options include dragging, drag auto-pan, focus auto-pan
 and a shadow pane.
 
+## MapLibre GL layers
+
+MapLibre GL JS 5.16.0 is supported as an optional vector/raster renderer through
+`@maplibre/maplibre-gl-leaflet` 0.1.4. The result is a normal Leaflet layer, so
+markers, popups and feature groups continue to work above it. Load Leaflet,
+MapLibre GL and the adapter before creating the layer:
+
+```java
+import com.gwidgets.api.leaflet.MaplibreGL;
+import com.gwidgets.api.leaflet.options.MaplibreGLOptions;
+
+TealeafResources.whenMaplibreReady(
+    () -> {
+      MaplibreGL gl = L.maplibreGL(new MaplibreGLOptions.Builder()
+          .style("styles/gl-osm.json")   // URL, or a JsObject style document.
+          .interactive(false)
+          .build());
+      gl.addTo(map);
+    },
+    error -> showError(error));
+```
+
+The default paths are `webjars/maplibre-gl/5.16.0/dist/` and
+`webjars/maplibre-gl-leaflet/0.1.4/dist/`. The MapLibre WebJar supplies the
+JavaScript and CSS; `leaflet-compat` packages the adapter bundle and its
+provenance record, because no Maven WebJar is published for that package.
+`whenMaplibreReady` shares loads, removes failed nodes for retry and reuses an
+existing `maplibregl` global. MapLibre's style, glyph and tile endpoints must be
+reachable from the browser; the adapter does not proxy them.
+
+Remove the layer with `map.removeLayer(gl)`, or add it with `gl.addTo(map)`.
+`gl.getMaplibreMap()` exposes `setStyle`, `getStyle`, `getCenter`, `getZoom`
+and lifecycle methods on the underlying MapLibre map. Treat that map as owned by
+the layer: removing the layer calls `remove()` on it, and the adapter recreates
+it if the layer is added again.
+
 ## Events and disposal
 
 Java callbacks receive Leaflet events:
@@ -145,6 +181,7 @@ The Chromium and WebKit contracts exercise these features:
 | Shapes and data | Polylines, polygons, circles, rectangles, GeoJSON and feature groups |
 | Popups and tooltips | String/DOM content, positioning, open/close/toggle and updates |
 | Overlays | Image, SVG and video factories; bounds, opacity, stacking and media elements |
+| MapLibre GL | Optional MapLibre GL JS layer with style loading, show/hide and adapter lifecycle |
 | Events and lifecycle | Java event callbacks, targeted listener removal and repeated map disposal |
 
 ## Leaflet additions now available
@@ -212,7 +249,11 @@ The baseline is [gwty-leaflet](https://github.com/gwidgets/gwty-leaflet)
 notices are retained. [upstream.json](leaflet-compat/upstream.json) records the
 source archive and SHA-256. [NOTICE](NOTICE) identifies the fork and local changes.
 Leaflet 1.9.4 is a transitive WebJar dependency under its upstream BSD-2-Clause
-license; its license is retained in the demo WebJar layout. See [LICENSE](LICENSE).
+license; its license is retained in the demo WebJar layout. MapLibre GL JS 5.16.0
+is an optional WebJar dependency under BSD-3-Clause. The
+`@maplibre/maplibre-gl-leaflet` 0.1.4 adapter bundle is vendored under ISC in
+`leaflet-compat`; [its provenance](leaflet-compat/upstream-maplibre-gl-leaflet.json)
+records the npm tarball, integrity value and bundle SHA-256. See [LICENSE](LICENSE).
 
 The showcase's **Licenses & notices** link opens its packaged `legal/` page, with
 the project and API module licenses/notices and the pinned upstream source record.

@@ -21,5 +21,10 @@ has not been replaced with a claim of ownership by Tealeaf.
 
 Leaflet 1.9.4 is distributed separately as a transitive WebJar dependency under
 its upstream BSD-2-Clause license. Its LICENSE remains in the WebJar and in the
-showcase's webjars/leaflet/1.9.4/ directory. Third-party dependencies retain their
-own license terms and notices; this notice is not a complete dependency audit.
+showcase's webjars/leaflet/1.9.4/ directory. MapLibre GL 5.16.0 is an optional
+WebJar dependency under its upstream BSD-3-Clause license. The
+@maplibre/maplibre-gl-leaflet 0.1.4 adapter bundle is vendored under
+META-INF/resources/ in this module under its ISC license; upstream-maplibre-gl-leaflet.json
+records the package tarball, integrity value and bundle checksum. Third-party
+dependencies retain their own license terms and notices; this notice is not a
+complete dependency audit.

@@ -5,6 +5,7 @@ import com.gwidgets.api.leaflet.L;
 import com.gwidgets.api.leaflet.LatLng;
 import com.gwidgets.api.leaflet.Layer;
 import com.gwidgets.api.leaflet.Map;
+import com.gwidgets.api.leaflet.MaplibreGL;
 import com.gwidgets.api.leaflet.Marker;
 import com.gwidgets.api.leaflet.Popup;
 import com.gwidgets.api.leaflet.TileLayer;
@@ -20,12 +21,16 @@ public final class MapDemo {
   private static final String CLICK_EVENT = "click";
   private static final String OVERLAY_CONTROL = "overlay";
   private static final String TILES_CONTROL = "tiles";
+  private static final String GL_CONTROL = "gl";
   private static final String LISTEN_CONTROL = "listen";
   private static final String ARIA_PRESSED = "aria-pressed";
 
   private static Map map;
   private static FeatureGroup overlay;
   private static TileLayer tiles;
+  private static MaplibreGL gl;
+  private static boolean glLoading;
+  private static int mapGeneration;
   private static int scene;
   private static Marker marker;
   private static EventCallback<MouseEvent> clickHandler;
@@ -110,6 +115,9 @@ public final class MapDemo {
               else tiles.addTo(map);
               layerButtons();
             });
+    DomGlobal.document
+        .getElementById(GL_CONTROL)
+        .addEventListener(CLICK_EVENT, event -> toggleMaplibre());
   }
 
   private static void bindMarkerButtons() {
@@ -208,6 +216,7 @@ public final class MapDemo {
   }
 
   private static void create() {
+    mapGeneration++;
     MapOptions options =
         new MapOptions.Builder(L.latLng(51.505, -0.09), 13.0, 2.0)
             .maxZoom(19.0)
@@ -252,10 +261,12 @@ public final class MapDemo {
     DomGlobal.document.getElementById(LISTEN_CONTROL).textContent = "Pause clicks";
     zoom();
     setControlsEnabled(true);
+    updateGlButton();
     status("Ready");
   }
 
   private static void destroy() {
+    mapGeneration++;
     if (map != null) {
       ShowcaseScenes.release();
       map.off(CLICK_EVENT, clickHandler);
@@ -265,9 +276,11 @@ public final class MapDemo {
       marker = null;
       overlay = null;
       tiles = null;
+      gl = null;
       clickHandler = null;
     }
     setControlsEnabled(false);
+    updateGlButton();
     status("Destroyed");
   }
 
@@ -338,6 +351,53 @@ public final class MapDemo {
     DomGlobal.document
         .getElementById(TILES_CONTROL)
         .setAttribute(ARIA_PRESSED, String.valueOf(basemap));
+    updateGlButton();
+  }
+
+  private static void toggleMaplibre() {
+    if (map == null) return;
+    if (gl != null) {
+      if (map.hasLayer(gl)) map.removeLayer(gl);
+      else gl.addTo(map);
+      updateGlButton();
+      status(map.hasLayer(gl) ? "MapLibre GL layer added" : "MapLibre GL layer removed");
+      return;
+    }
+    if (glLoading) {
+      status("Loading MapLibre GL…");
+      return;
+    }
+    glLoading = true;
+    int generation = mapGeneration;
+    status("Loading MapLibre GL…");
+    TealeafResources.whenMaplibreReady(
+        () -> {
+          glLoading = false;
+          if (map == null || generation != mapGeneration) return;
+          gl =
+              L.maplibreGL(
+                  new MaplibreGLOptions.Builder()
+                      .style("styles/gl-osm.json")
+                      .attributionControl(true)
+                      .interactive(false)
+                      .padding(0.1)
+                      .build());
+          gl.addTo(map);
+          updateGlButton();
+          status("MapLibre GL layer added");
+        },
+        error -> {
+          glLoading = false;
+          if (generation == mapGeneration) loadFailed(error);
+        });
+  }
+
+  private static void updateGlButton() {
+    var button = DomGlobal.document.getElementById(GL_CONTROL);
+    if (button == null) return;
+    boolean visible = gl != null && map != null && map.hasLayer(gl);
+    button.textContent = visible ? "Hide GL layer" : "Show GL layer";
+    button.setAttribute(ARIA_PRESSED, String.valueOf(visible));
   }
 
   private static void setControlsEnabled(boolean enabled) {
@@ -348,6 +408,7 @@ public final class MapDemo {
           "fit",
           OVERLAY_CONTROL,
           TILES_CONTROL,
+          GL_CONTROL,
           "swap",
           "fly",
           "fly-bounds",

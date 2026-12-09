@@ -1,6 +1,6 @@
 # Tealeaf Java API
 
-This module maintains 82 Java sources from gwty-leaflet 1.2.1 plus classes for Leaflet 1.9.4 additions and a runtime loader. The build adapts
+This module maintains 82 Java sources from gwty-leaflet 1.2.1 plus classes for Leaflet 1.9.4 additions, a MapLibre GL layer binding and a runtime loader. The build adapts
 JsInterop declarations through `gwt-resources-compat-maven-plugin` and compiles
 `target/teavm-sources`. The `leaflet-gwt` artifact packages and compiles the same
 canonical sources directly with GWT 2.13.1. Edit `src/main/java`, never the generated
@@ -23,7 +23,7 @@ TealeafResources.whenReady(() -> createMap(), error -> showError(error));
 
 Import `com.gwidgets.api.leaflet.utils.TealeafResources`. Its default directory is
 `webjars/leaflet/1.9.4/dist/` relative to the host page. Both CSS and JavaScript
-must load before the success callback; errors and a 15-second timeout call the
+must load before the success callback; errors and a 20-second timeout call the
 error callback. Repeated calls for the same directory share the load. A failure
 cleans up its inserted nodes and permits retry. The loader does not fetch map tiles.
 The [demo POM](../leaflet-demo/pom.xml) shows static asset copying with marker images
@@ -50,6 +50,35 @@ as shown in [MapDemo](../leaflet-demo/src/main/java/io/instanto/compat/maps/MapD
 The old `LeafletResources.whenReady` loader remains for source compatibility and
 expects GWT-style module-prefixed resource paths. The demo exercises the new
 `TealeafResources` loader.
+
+## MapLibre GL layer
+
+`L.maplibreGL(...)` creates a MapLibre GL JS layer through the
+`@maplibre/maplibre-gl-leaflet` adapter. Load all three runtimes first:
+
+```java
+TealeafResources.whenMaplibreReady(
+    () -> {
+      MaplibreGL gl = L.maplibreGL(new MaplibreGLOptions.Builder()
+          .style("styles/gl-osm.json")
+          .interactive(false)
+          .build());
+      gl.addTo(map);
+    },
+    error -> showError(error));
+```
+
+`MaplibreGLOptions` types common MapLibre options (`style`, `accessToken`,
+`center`, `zoom`, bounds, bearing, pitch, padding and pane); `property(String,
+Object)` adds anything else. Style values are passed as a URL string or a
+`JsObject` serialized with `JSON.stringify`. The loader defaults to
+`webjars/maplibre-gl/5.16.0/dist/` and
+`webjars/maplibre-gl-leaflet/0.1.4/dist/`, shares loads and retries after a
+failure. The MapLibre WebJar comes from Maven Central; this module vendors the
+adapter bundle under `META-INF/resources/` because the npm package has no WebJar.
+`MaplibreGL` implements the normal Leaflet `Layer`/`Evented` API, and
+`getMaplibreMap()` exposes style, view and disposal methods. Removing the layer
+calls `remove()` on that map, so release any references to it at the same time.
 
 ## Ownership and disposal
 

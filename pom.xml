@@ -30,6 +30,7 @@
   <properties>
     <instanto.repository>tealeaf</instanto.repository>
     <leaflet.version>1.9.4</leaflet.version>
+    <maplibre.gl.version>5.16.0</maplibre.gl.version>
     <compat.version>0.1.0-SNAPSHOT</compat.version>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

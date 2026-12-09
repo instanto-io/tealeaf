@@ -12,8 +12,9 @@ The showcase builds a Leaflet 1.9.4 map through the Java API, with six examples:
 | SVG & video | Geographic SVG overlay, generated local video, coordinate-first tooltip and playback cleanup |
 
 The sidebar switches examples without replacing the map. Each example includes an
-API excerpt and field notes. Features and basemap can be hidden independently;
-lifecycle controls destroy and recreate the selected example. The Move marker
+API excerpt and field notes. Features and basemap can be hidden independently, and
+the Show GL layer button adds a MapLibre GL raster style to the selected example.
+Lifecycle controls destroy and recreate the selected example. The Move marker
 button applies to the first example. Swap icon applies to Custom markers. Fly to river/features, Stop flight and Open
 note exercise modern map navigation and positioned popup factories. Map controls
 are disabled after disposal.
@@ -29,9 +30,12 @@ is `target/site`; serve it over HTTP. `org.webjars.npm:leaflet:1.9.4` supplies
 JavaScript, CSS, marker PNGs and license transitively from `leaflet-compat`.
 The POM preserves the `webjars/leaflet/1.9.4/` layout in the static output;
 `TealeafResources` loads the runtime and stylesheet before constructing the map.
-The host page does not contain Leaflet asset tags. Tiles alone require network
-access. Keep visible attribution and choose a tile provider suitable for your
-application's traffic; the public demo URL is not a bundled tile service.
+The optional `org.webjars.npm:maplibre-gl:5.16.0` dependency supplies its
+JavaScript, CSS and license, and `leaflet-compat` supplies the vendored
+`@maplibre/maplibre-gl-leaflet` adapter. The host page contains no runtime asset
+tags. Tiles and the GL style require network access. Keep visible attribution and
+choose tile/style providers suitable for your application's traffic; the public
+demo URL is not a bundled tile or style service.
 
 ## Browser contract
 
@@ -47,7 +51,9 @@ It checks DOM counts and unload callbacks after disposal. Additional contracts
 check SVG/image/HTML marker rendering, preserved DOM event handlers, icon replacement,
 marker shadow panes, actual drag and focus auto-pan, tile referrer policy,
 animated map navigation, positioned popup/tooltip content, local video playback,
-media DOM replacement and paused playback after scene disposal.
+media DOM replacement and paused playback after scene disposal. Where WebGL is
+available, it also loads MapLibre GL and the Leaflet adapter, verifies the parsed
+raster style and canvas, toggles the layer, and confirms disposal removes it.
 
 Opening `?verify-api` runs the Java-side checks in
 [ApiContractChecks.java](src/main/java/io/instanto/compat/maps/ApiContractChecks.java)
@@ -83,8 +89,11 @@ SVG markup and DOM content are built from local, trusted example data.
 
 The footer's Licenses & notices link opens `legal/index.html`. Maven copies the
 root `LICENSE`/`NOTICE` to `legal/project/`, the API module's originals to
-`legal/leaflet-compat/`, and its `upstream.json` beside them. Leaflet's BSD license
-remains at its WebJar path. Browser contracts check these copies and the visible
+`legal/leaflet-compat/`, and its `upstream.json` beside them. The adapter's
+provenance record, `upstream-maplibre-gl-leaflet.json`, is copied there too.
+Leaflet's BSD license remains at its WebJar path, as does MapLibre GL's BSD-3-Clause
+license; the vendored adapter's ISC license stays under the
+`webjars/maplibre-gl-leaflet/0.1.4/` path. Browser contracts check these copies and the visible
 link. The legal page also links the runtime license and provenance inventory at
 `legal/runtime/index.html`. It describes the packaged inventory without claiming
 a complete audit.

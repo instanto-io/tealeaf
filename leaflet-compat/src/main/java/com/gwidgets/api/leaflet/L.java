@@ -28,6 +28,7 @@ import com.gwidgets.api.leaflet.options.GridLayerOptions;
 import com.gwidgets.api.leaflet.options.IconOptions;
 import com.gwidgets.api.leaflet.options.ImageOverlayOptions;
 import com.gwidgets.api.leaflet.options.MapOptions;
+import com.gwidgets.api.leaflet.options.MaplibreGLOptions;
 import com.gwidgets.api.leaflet.options.MarkerOptions;
 import com.gwidgets.api.leaflet.options.PathOptions;
 import com.gwidgets.api.leaflet.options.PolylineOptions;
@@ -138,6 +139,15 @@ public class L {
    * @return a new TileLayer object
    */
   public static native TileLayer tileLayer(String urlTemplate, TileLayerOptions options);
+
+  /**
+   * Creates a MapLibre GL layer through the Leaflet adapter. Load the adapter and MapLibre GL with
+   * {@code TealeafResources.whenMaplibreReady(...)} first.
+   *
+   * @param options MapLibre and adapter options
+   * @return a new MapLibre GL layer
+   */
+  public static native MaplibreGL maplibreGL(MaplibreGLOptions options);
 
   /**
    * Used to load and display a single image over specific bounds of the map, implements ILayer

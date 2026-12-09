@@ -77,9 +77,7 @@ final class ApiContractChecks {
       widePopup.close();
 
       Popup narrowPopup =
-          L.popup(
-              position,
-              new PopupOptions.Builder().content("sized").minWidth(200.0).build());
+          L.popup(position, new PopupOptions.Builder().content("sized").minWidth(200.0).build());
       narrowPopup.openOn(map);
       HTMLElement narrowContent =
           (HTMLElement) narrowPopup.getElement().querySelector(".leaflet-popup-content");

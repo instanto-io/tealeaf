@@ -16,6 +16,17 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
+      <groupId>org.webjars.npm</groupId>
+      <artifactId>maplibre-gl</artifactId>
+      <version>${maplibre.gl.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
       <groupId>com.microsoft.playwright</groupId>
       <artifactId>playwright</artifactId>
       <version>1.55.0</version>
@@ -106,6 +117,13 @@
                   <outputDirectory>${project.build.directory}/leaflet-assets</outputDirectory>
                   <includes>META-INF/resources/webjars/leaflet/${leaflet.version}/dist/**,META-INF/resources/webjars/leaflet/${leaflet.version}/LICENSE</includes>
                 </artifactItem>
+                <artifactItem>
+                  <groupId>org.webjars.npm</groupId>
+                  <artifactId>maplibre-gl</artifactId>
+                  <version>${maplibre.gl.version}</version>
+                  <outputDirectory>${project.build.directory}/leaflet-assets</outputDirectory>
+                  <includes>META-INF/resources/webjars/maplibre-gl/${maplibre.gl.version}/dist/maplibre-gl.js,META-INF/resources/webjars/maplibre-gl/${maplibre.gl.version}/dist/maplibre-gl.css,META-INF/resources/webjars/maplibre-gl/${maplibre.gl.version}/LICENSE.txt</includes>
+                </artifactItem>
               </artifactItems>
             </configuration>
           </execution>
@@ -126,6 +144,9 @@
               <resources>
                 <resource>
                   <directory>${project.build.directory}/leaflet-assets/META-INF/resources</directory>
+                </resource>
+                <resource>
+                  <directory>${project.basedir}/../leaflet-compat/src/main/resources/META-INF/resources</directory>
                 </resource>
               </resources>
             </configuration>
@@ -169,6 +190,7 @@
                   <directory>${project.basedir}/../leaflet-compat</directory>
                   <includes>
                     <include>upstream.json</include>
+                    <include>upstream-maplibre-gl-leaflet.json</include>
                   </includes>
                 </resource>
               </resources>

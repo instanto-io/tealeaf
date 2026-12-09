@@ -7,8 +7,8 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.file.*;
 import java.util.*;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,6 +16,9 @@ import org.junit.runners.Parameterized;
 
 @RunWith(Parameterized.class)
 public class MapDemoIT {
+  private static final String TEST_TILE_PNG =
+      "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAh0lEQVR42u3YMQoAIQwEQP//vqsVLARfoQiWd1qfTiBliky1bGiXTwAwJ9Xyuk+Oy/26+8s9AAAAAAAYc+qDu3sAAAAAAAAAgCAEAAAAAAAA6AMkQQAAAAAAAEAfIAkCAAAAAAAA+gBJEAAAAAAAANAHSIIAAAAAAACAPkASBAAAAAAAAA4C6GpnXivWyhkvAAAAAElFTkSuQmCC";
+
   @Parameterized.Parameters(name = "{0}")
   public static Object[] browsers() {
     return new Object[] {"chromium", "webkit"};
@@ -94,9 +97,8 @@ public class MapDemoIT {
           route ->
               route.fulfill(
                   new Route.FulfillOptions()
-                      .setContentType("image/svg+xml")
-                      .setBody(
-                          "<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><rect width='256' height='256' fill='#dfe9e6'/><path d='M0 128H256M128 0V256' stroke='#fff' stroke-width='8'/><text x='16' y='30' fill='#526777'>Test map tile</text></svg>")));
+                      .setContentType("image/png")
+                      .setBodyBytes(Base64.getDecoder().decode(TEST_TILE_PNG))));
       // Capture the actual map for behavioral assertions; calls under test still originate in Java.
       page.addInitScript("window.addEventListener('error', e => window.__testError=e.message)");
       page.route(
@@ -342,6 +344,48 @@ public class MapDemoIT {
       assertEquals(0, page.locator("video, svg.survey-svg, .leaflet-map-pane").count());
       page.locator("#recreate").click();
       assertEquals(1, page.locator("video.survey-video").count());
+      boolean webgl =
+          Boolean.TRUE.equals(
+              page.evaluate(
+                  "(() => { try { return !!document.createElement('canvas').getContext('webgl2'); }"
+                      + " catch (e) { return false; } })()"));
+      if (webgl) {
+        page.locator("#gl").click();
+        page.waitForFunction(
+            "document.querySelector('#status').textContent === 'MapLibre GL layer added'",
+            null,
+            new Page.WaitForFunctionOptions().setTimeout(30_000));
+        assertEquals("true", page.locator("#gl").getAttribute("aria-pressed"));
+        assertEquals(1, page.locator("script[src$='/dist/maplibre-gl.js']").count());
+        assertEquals(1, page.locator("link[href$='/dist/maplibre-gl.css']").count());
+        assertEquals(1, page.locator("script[src$='/dist/leaflet-maplibre-gl.js']").count());
+        assertEquals(Boolean.TRUE, page.evaluate("typeof maplibregl.Map === 'function'"));
+        assertEquals(Boolean.TRUE, page.evaluate("typeof L.maplibreGL === 'function'"));
+        assertTrue(page.locator(".leaflet-gl-layer canvas").count() > 0);
+        page.waitForFunction("document.querySelector('.leaflet-gl-layer canvas')?.width > 0");
+        page.waitForFunction(
+            "(() => { let ok=false; window.__testMap.eachLayer(l => {"
+                + " const g=l.getMaplibreMap && l.getMaplibreMap();"
+                + " const s=g && g.getStyle && g.getStyle();"
+                + " if (s && s.layers && s.layers.length && s.sources && s.sources.osm) ok=true; });"
+                + " return ok; })()");
+        page.locator("#gl").click();
+        assertEquals("MapLibre GL layer removed", page.locator("#status").textContent());
+        assertEquals(0, page.locator(".leaflet-gl-layer canvas").count());
+        page.locator("#gl").click();
+        page.waitForFunction(
+            "document.querySelector('#status').textContent === 'MapLibre GL layer added'");
+        assertTrue(page.locator(".leaflet-gl-layer canvas").count() > 0);
+        page.screenshot(
+            new Page.ScreenshotOptions()
+                .setPath(Path.of("target/maplibre-layer-" + engine + ".png"))
+                .setFullPage(true));
+        page.locator("#destroy").click();
+        assertEquals(0, page.locator(".leaflet-gl-layer canvas").count());
+        page.locator("#recreate").click();
+        assertEquals("false", page.locator("#gl").getAttribute("aria-pressed"));
+        assertEquals("Show GL layer", page.locator("#gl").textContent());
+      }
       assertTrue(errors.toString(), errors.isEmpty());
       // Capture while the application realm is still alive; the legal and
       // loader-error pages below replace it.
@@ -350,7 +394,7 @@ public class MapDemoIT {
               + page.evaluate("JSON.stringify(globalThis.__teavmCoverageV1 || {})"));
       page.locator("footer a[href='legal/']").click();
       assertEquals("Licenses & notices", page.locator("h1").textContent());
-      assertEquals(8, page.locator("li a").count());
+      assertEquals(11, page.locator("li a").count());
       assertEquals(1, page.locator("a[href='runtime/gwt-2.13.1/COPYING']").count());
       page.screenshot(
           new Page.ScreenshotOptions()
